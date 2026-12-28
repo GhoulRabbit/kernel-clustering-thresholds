@@ -38,22 +38,24 @@ Kernel clustering for variable targets \\
 and uncentered inputs\par}
 \vspace{6pt}{\large Zirun Nie\par}
 {\small Qiuzhen College, Tsinghua University\par}
-\vspace{3pt}Version 1.0, 28 December 2026
+\vspace{3pt}Version 2.0, 28 December 2026
 \end{center}
 
 \noindent\textbf{Abstract.}
-We answer Khot and Naor's Questions~1 and~3 on the target
-size and the centering hypothesis in kernel clustering.
+We answer the fixed-accuracy part of Khot and Naor's
+Question~1 for arbitrary target size and their Question~3 on
+centering in kernel clustering.
 For centered inputs, a deterministic algorithm attains loss
 $(1+\eps)R(B)^2/C(B)$ in time $L^{O(1)}k^{O(1/\eps^2)}$,
 where $k$ is the target size and $L$ the input bit length.
-Under the Exponential Time Hypothesis any deterministic
-scheme producing such assignments requires an exponent at
-least linear in $1/\eps$ up to logarithmic factors, even on
-input projections of order $k^2$. For fixed Gaussian
-dimension we determine the sharp powers in this exponent
-up to logarithmic factors, $1/2$ in dimension two and $1$
-in higher dimensions.
+A relative approximation to $C(B)$ admits an efficient
+polynomial-time approximation scheme exactly when
+$\mathrm{FPT}=\mathrm{W}[1]$. The same equivalence holds for
+producing an assignment measured against the semidefinite
+bound, even on centered rational orthogonal projections of
+order $k^2$ with constant diagonal. We prove NP-hardness of
+relative estimation at scale $k^{-1}$ in dimension at least
+three and $k^{-2}$ in the plane.
 For uncentered inputs we give a Gaussian formula for the
 threshold for every fixed target of positive diameter.
 It is computable for rational targets. Matching NP-hardness
@@ -99,7 +101,7 @@ above the corresponding fraction. Their rounding procedure
 uses a partition attaining $C(B)$.
 For fixed $k$ one can search a net of conical partitions, whose
 dimension can grow with $k$. In Question~1 of \cite[Section~1.1, pp.~5--6]{KN}
-they asked for an algorithm producing an assignment with an extra
+they asked about the exact loss and about an algorithm with an extra
 factor $1+\eps$ in time polynomial in both $n$ and $k$. They
 singled out $k$ of order $\sqrt n$ as an example. They also
 asked about polynomial dependence on $1/\eps$. Their survey
@@ -121,34 +123,47 @@ input bit length, the running time is bounded by
 \]
 \end{theorem}
 
-There is a cost to varying the accuracy, even for the
-assignment problem itself. Under the Exponential Time
-Hypothesis, Theorem~\ref{direct} rules out time
-\[
- f(1/\eps)L^{O\big((1/\eps)/\log^D(2/\eps)\big)}
-\]
-for an absolute $D$ and any computable $f$. The examples
-have $n=k^2$ as in Question~1 and $A$ is an orthogonal
-projection. The reduction encodes the same Boolean formula
-twice. One encoding controls the fraction demanded by the
-guarantee, the other the maximum value of any assignment.
-Thus the algorithm need never evaluate $C(B)$ in order for
-the obstruction to apply.
+Let $U(A)$ denote the maximum of
+$\sum_{p,q} a_{pq}\ip{x_p}{x_q}$ over unit vectors $x_p$.
+The proof actually gives an assignment worth at least
+$C(B)U(A)/(1+\eps)$. Since $\Cl(A\mid B)\le R(B)^2 U(A)$,
+this is a stronger benchmark. The difference matters for
+complexity. Theorems~\ref{plane-both} and~\ref{direct} show
+that the following tasks have deterministic algorithms in
+time $f(\lceil1/\eps\rceil)L^{O(1)}$ for some computable $f$
+exactly when $\mathrm{FPT}=\mathrm{W}[1]$:
+\begin{itemize}
+\item approximating the Gaussian constant to relative error $\eps$,
+\item returning an assignment meeting the stronger benchmark,
+with no numerical estimate required.
+\end{itemize}
+For the latter reduction the input can be a centered rational
+orthogonal projection with constant diagonal and $n=k^2$.
+The essential step is a finite projection, independent of the
+target, that realizes the Gaussian constant to prescribed
+additive error while having the largest possible semidefinite
+value (Proposition~\ref{prop:flat-test}). Whether the converse
+holds for the assignment guarantee measured only against
+$\Cl(A\mid B)$ in Theorem~\ref{algorithm} remains open.
 
-Theorems~\ref{thm:fixd}, \ref{exp-k} and \ref{plane-both}
-determine the power of $1/\eps$ in the exponent up to
-logarithmic factors for computing $C_d(B)$ in any fixed
-dimension $d\ge2$. The same lower bounds apply to the
-assignment guarantee with $C_d(B)$ in place of $C(B)$
-by Theorems~\ref{direct} and \ref{plane-both}. In the plane the power is $1/2$, even
-if we require every optimizer for $C(B)$ to be planar.
-It rises to $1$ in dimension three. For unrestricted
-dimension the gap between $1$ and $2$ for general algorithms
-remains. For the linear scores used by the algorithm,
+For fixed Gaussian dimension $d\ge2$, the upper exponent of
+$k$ in Theorem~\ref{thm:fixd} has order $1/\sqrt\eps$ when
+$d=2$ and $1/\eps$ for $d\ge3$. Even with $k$ labels it is
+NP-hard to compute the corresponding Gaussian constants
+at relative error of order $k^{-2}$ and $k^{-1}$, respectively
+(Theorems~\ref{exp-k} and~\ref{thm:plane-accuracy}).
+For the linear scores used by the algorithm,
 Theorem~\ref{thm:sparse} shows that the number of label
 summands has the optimal order even allowing a small average
 error in the scores.
 For $R(B)=0$ every centered assignment has value zero.
+
+\emph{Correction to version 1.0.}
+We withdraw the running-time lower bounds in the former
+Theorems~7.1, 11.1 and 12.1. They used the Exponential Time
+Hypothesis, refuted by OpenAI \cite{OpenAI}. The optimal
+exponents remain open. The new reductions below are independent
+of that hypothesis, as are our results on Questions~1 and~3.
 
 The key step is to project the linear map defining a Gaussian
 width. A fixed linear map may have many nearly tied scores, so
@@ -1084,8 +1099,8 @@ running in time $f(1/\eps)L^{O(1)}$ for any computable $f$
 unless $\mathrm{FPT}=\mathrm{W}[1]$.
 \end{theorem}
 
-Theorem~\ref{plane-both} will use a related construction to
-obtain hardness for producing the assignment itself.
+Theorem~\ref{direct} uses a related construction to characterize
+the complexity of assignments measured against $U(A)$.
 
 We replace each vertex of a regular polygon by one or more pairs of points
 a short distance apart in a new direction. At the scale of the
@@ -1508,8 +1523,8 @@ unit-circle approximation of $(1,\delta)/\sqrt{1+\delta^2}$
 to the same accuracy. The points stay distinct, so each
 is a vertex. The bit lengths remain polynomial.
 
-\section{A time lower bound in terms of the accuracy}
-\label{sec:eth-k}
+\section{Inverse-linear accuracy for the Gaussian constant}
+\label{sec:cap-k}
 
 In the plane we used a very small split to preserve every
 cell at an exact maximum. For a larger gap we use spherical
@@ -1519,28 +1534,21 @@ effect of all the changes of winning labels, even if the
 number of options in a single cap is unbounded.
 
 \begin{theorem}\label{exp-k}
-Under the Exponential Time Hypothesis there is an absolute
-constant $C>0$ such that no deterministic relative approximation
-scheme for $C(B)$ can have running time
-\[
- f(1/\eps)L^{(1/\eps)/\log^C(2/\eps)}
-\]
-for a computable $f$, even on rational correlation matrices
-satisfying $B\mathbf1=0$. The same conclusion holds for
-$C_d(B)$ for every fixed $d\ge3$, with the same gap instances.
+For some absolute $c_*>0$ it is NP-hard to approximate
+$C(B)$ to relative error $c_*/k$ on rational $k$ by $k$
+correlation matrices with $B\mathbf1=0$.
+The same holds for $C_d(B)$ for any fixed $d\ge3$,
+with the same instances.
 \end{theorem}
 
 \subsection{Agreements with bounded total weight}
 
-By Bafna, Karthik C.~S. and Minzer \cite[Theorem~1.1]{BKM}
-there is an absolute $A>0$ with the following property.
-For binary constraint problems on constant-degree regular
-bipartite graphs with $K$ vertices and alphabet size $N$,
-one cannot distinguish satisfiability from a fraction at
-least $\xi=1/2$ of violations in time
-$g(K)N^{K/\log^A K}$ for any computable $g$, under the
-stated hypothesis. Write $q=\Theta(K)$ for the number of
-constraints.
+We begin with the gap form of the PCP theorem \cite{Dinur}
+for binary constraints. For some constant $\xi>0$ it is
+NP-hard to distinguish satisfiability from violation of at
+least a fraction $\xi$ of the $q$ constraints, over an alphabet
+of bounded size. We may use bounded degree as well. Empty
+relations can be rejected immediately.
 
 Use one position for each occurrence of a variable and one for
 each constraint. A variable occurrence chooses a letter and
@@ -1797,12 +1805,22 @@ after division by $(1+b)^2+\delta^2$. A threshold between
 them is obtained by substituting $W_E-\xi M/24$ for $H_*$
 in the leading expression, which can be evaluated to additive
 error $M^{-2}$ in polynomial time. The same gap holds after
-taking the supremum in $d$. Thus relative accuracy $c_*/M$
-for a sufficiently small fixed rational $c_*>0$ suffices.
-The alphabet enters the encoding size only polynomially,
-and $M=\Theta(K)$. Taking $C>A+1$ would therefore give time
-$g(K)N^{o(K/\log^A K)}$ for the cited problem, proving
-Theorem~\ref{exp-k}.
+taking the supremum in $d$.
+
+It remains to keep the number of labels linear. Replace the
+fine net by an antipodal net of radius $\zeta/\sqrt M$,
+for a sufficiently small fixed rational $\zeta>0$. The same
+rational parametrization needs only $O_\zeta(M)$ points.
+The upper bound is unchanged, since it used the whole sphere
+and \eqref{capswitch} was independent of the net size. In the
+lower bound the support loss on the sphere is at most
+$\zeta^2/(2M)$ by the identity
+$1-\ip{x}{y}=\|x-y\|^2/2$ for unit vectors. Thus the loss in
+the squared width used for the lower bound is $O(\zeta^2/M)$.
+Choose $\zeta$ after $\tau,\delta$ to retain half the gap.
+The lists have bounded size, so $k=\Theta(M)$. Since $C(B)\le1$
+and a relative error of $c_*/k$ costs at most that much in
+absolute value, this proves Theorem~\ref{exp-k}.
 
 \section{The approximation threshold for uncentered inputs}\label{sec:uncentered}
 
@@ -2780,278 +2798,8 @@ Thus the assignment returned by a $b_0$-approximation
 distinguishes the two cases.
 \end{proof}
 
-\section{The dependence on accuracy for actual assignments}
-\label{sec:direct}
-
-Finding a partition approximating $C(B)$ supplies a rounding
-rule, but a clustering algorithm might never compute this constant. We
-show that the dependence of the exponent on accuracy persists
-even if the only output required is a good assignment.
-
-\begin{theorem}\label{direct}
-Assume the Exponential Time Hypothesis. There is an absolute
-$D>0$ such that no deterministic algorithm, given $0<\eps<1$
-and rational positive semidefinite matrices $A,B$ with
-$A\mathbf1=0$ and $R(B)>0$, always produces an assignment of
-value at least
-\begin{equation}\label{directratio}
-        \frac{C(B)}{(1+\eps)R(B)^2}\Cl(A\mid B)
-\end{equation}
-in time
-\[
- f(1/\eps)L^{\,O\big((1/\eps)/\log^D(2/\eps)\big)}
-\]
-for any computable $f$. This holds even for $n=k^2$,
-$A$ an orthogonal projector and $B$ a centered correlation
-matrix. The same conclusion holds with $C_d(B)$ in place of $C(B)$
-for any fixed $d\ge3$. It also holds if the output is just
-a lower estimate
-between \eqref{directratio} and the optimum.
-\end{theorem}
-
-Here is why both matrices enter the reduction.
-Starting from one Boolean formula we encode satisfiability
-twice. In the first encoding, the target has a larger
-$C(B)$ in the satisfiable case. In the second, the input
-projector allows perfect binary agreement in that case and
-bounds all assignments by approximately $C(B)$ per input in
-the other case. As a result the threshold required of the
-algorithm in the first case is already larger than the
-optimum in the second. The second encoding may have a large
-polynomial degree depending on the accuracy. It is applied
-to the short original formula, before the alphabet of the
-first encoding is expanded.
-
-\subsection{The common input to the two reductions}
-\label{sec:direct-parameters}
-
-We need the parameters of an explicit reduction, since both
-matrices will depend on the same formula. Under the Exponential
-Time Hypothesis there are constants $D_0,c_0>0$ such that
-$3$-SAT on $n$ variables with at most $D_0n$ clauses has no
-deterministic $O(2^{c_0 n})$ algorithm. This follows from
-sparsification \cite[Corollary~1]{IPZ} by choosing the
-sparsification exponent and then $c_0$ below half the
-positive exponential rate in the hypothesis.
-
-\begin{lemma}\label{lem:direct-parameters}
-For some fixed positive integer $h$ and every sufficiently large
-integer $r$, put $l=\lceil\log_2 r\rceil$.
-Given such a formula on $n\ge r$ variables, we can construct
-a binary constraint problem with exactly $q=r l^h$ constraints,
-at most $2q$ variables and alphabet size at most
-$2^{O(n l^h/r)}$, in deterministic time $2^{O(n l^h/r)}$.
-A satisfiable formula gives a satisfiable instance.
-For an unsatisfiable formula every assignment violates at least
-a fraction $\xi=l^{-h}$ of the constraints.
-The constants in the time and alphabet bounds are independent
-of $r$.
-\end{lemma}
-
-\begin{proof}
-First reduce to $3$-colorability on a $4$-regular graph of
-$\Theta(n)$ vertices. We give the details to keep track of
-the size. Use a base triangle with colors true, false and blank.
-Give each variable two adjacent literal vertices, both adjacent
-to blank. For a clause $(a\vee b\vee c)$ introduce a fresh
-variable $z$ and require the triples $(a,b,z)$ and
-$(\neg z,c,\mathrm{false})$ each to contain both truth values.
-Such a $z$ exists precisely when the clause holds. For each
-triple add a triangle and join its vertices to the respective
-entries of the triple. The triangle can be colored exactly
-when both truth values occur.
-
-To split a vertex of degree $p>4$, use a tree with $p$ leaves
-and all internal nodes of degree three. Put a terminal on
-each tree edge and attach one original incidence to each
-leaf terminal. At each internal node add two adjacent vertices
-both joined to the three incident terminals. This forces those
-terminals to agree, and every common color extends. All
-degrees are now at most four. Take eight copies in two groups
-of four. For each vertex of degree $j$, add a $(4-j)$-regular
-bipartite graph between its copies in the two groups, using
-disjoint perfect matchings. A coloring extends by cyclically
-permuting the colors in the second group. Restriction to one
-copy gives the converse, and the whole construction has
-linear size.
-
-We use the first stage of Bafna, Karthik C.~S. and Minzer
-\cite[Theorems~4.4 and 4.9 and proof of Theorem~3.1,
-pp.~2125--2126]{BKM}. Their parameter $k$ is our $r$.
-By the reduction of Guruswami, Lin, Ren, Sun and Wu
-\cite[Theorem~4.4]{GLRSW}, we first obtain a special
-vector-valued constraint problem with $O(r)$ variables and
-constraints, alphabet $\mathbb F_4^t$ with $t=O(nl/r)$,
-and the same satisfiability status, in time
-$\operatorname{poly}(n,2^{nl/r})$.
-
-For clarity, the alphabet can be enlarged to meet the size
-condition on the set $H$ in \cite[Definition~4.7]{BKM}.
-Take $H$ to be an extension field of $\mathbb F_4$ of size
-$\Theta(r)$ at least the number of variable pairs. Retain the
-linear constraints over $H$ and apply the parallel predicates
-after a fixed $\mathbb F_4$-linear retraction $H\to\mathbb F_4$
-on each coordinate. Retraction commutes with all the original
-matrices, so this preserves satisfiability in both directions.
-Use an extension field $\mathbb F$ of $H$ with
-$\log|\mathbb F|=l^{O(1)}$, a binary linear subspace $S$
-containing $H$ of size $2|H|$, and degree $|H|-1$.
-We may take $|\mathbb F|\ge100|S|$.
-
-We invoke the probabilistically checkable proof of proximity
-(PCPP) stated in \cite[Fact~4.8 and Theorem~4.9]{BKM}.
-The proceedings version states the verifier theorem and defers
-its proof. At proximity one,
-the resulting verifier has perfect completeness,
-rejection probability at least $l^{-O(1)}$ on an unsatisfiable
-instance, $Q=l^{O(1)}$ queries, at most
-$\log_2 r+O(\log l)$ random bits, and alphabet size
-$|\mathbb F|^t\le2^{(n/r)l^{O(1)}}$.
-Here an unsatisfiable instance has no valid encoded assignment,
-so every proposed word is far from the language.
-We use only the inverse polylogarithmic rejection bound.
-
-As in \cite[Definition~3.10 and Fact~3.11]{GLRSW}, take one
-variable per queried position (the queries are
-indexed by the random string as in \cite[Definition~4.6]{BKM}) and one per random string.
-The latter supplies a local answer tuple. Check acceptance
-and consistency with the corresponding position on each
-incidence, adding a dummy query if needed. For any fixed
-global answers, every rejecting random string forces a failed
-incidence. Thus the loss in rejection probability is at most
-a factor $Q+1$. There are $r l^{O(1)}$ incidences, and the
-local alphabet size is at most $|\mathbb F|^{t(Q+1)}$.
-Enumeration of the coins and local answers constructs all
-binary relations in time $2^{(n/r)l^{O(1)}}$, using the
-verifier running time in \cite[Definition~4.6]{BKM}.
-This also accounts for writing out the alphabet and relations.
-
-Choose $h$ sufficiently large. Repeat the whole constraint
-list as many times as fit in $q$ slots and fill any remaining
-slots with always satisfied tests. The repetitions occupy at
-least half the slots, so the claimed gap follows upon increasing
-$h$ if necessary. Delete isolated variables.
-\end{proof}
-
-\subsection{Coupling the two encodings}
-
-Fix $r$ sufficiently large. Apply Lemma~\ref{lem:direct-parameters}
-to a formula on $m\ge r$ variables with at most $D_0m$ clauses.
-Take $q=r l^h$ and $\xi=l^{-h}$. An empty list of allowed pairs
-certifies a negative instance. All factors depending just on $r$ are constants
-while $m$ tends to infinity.
-
-Use the agreements and the spherical target of
-Section~\ref{sec:eth-k}, with $M=6q$. The proof there
-that the agreement loss is at least $\xi M/12$ uses only
-the fraction of violations and the occurrence construction.
-Take $\tau=c_1\xi$, $\delta=c_2\xi$ with sufficiently small
-positive rational constants, first $c_1$ and then $c_2$.
-In the parentheses of \eqref{capexp} the contributions
-$O(\tau^2+\delta^2)$ per position can be made arbitrarily
-small relative to $\tau\xi$. Also $M^{-1/2}=o(\tau\xi)$,
-and the outer error $O(M^{-2})$ is $o(\delta^2\tau\xi/M)$
-as $r\to\infty$. The proof of \eqref{capexp} is uniform
-here, since $b=o(\delta^2)$ and all upper bounds needed on
-$\tau,\delta$ are absolute. Substitution of $W_E-\xi M/24$
-for $H_*$ in the leading expression divided by
-$(1+b)^2+\delta^2$ gives a threshold $b_*$ that separates
-the cases:
-\[
- \begin{array}{ll}
- \text{yes:}& C(B)\ge b_*+g,\\
- \text{no:}& C(B)\le b_*-g,
- \end{array}
- \qquad g=c_3\xi^4/M ,
-\]
-for an absolute rational $c_3>0$ small enough.
-The threshold can be rounded within $g/8$ in polynomial
-time. The yes lower bound holds already for $C_3(B)$, and the
-no upper bound holds in every dimension. The target contains an antipodal pair from the net,
-so $R(B)=1$. Each unit target vector has at most $M+4$
-nonzero coordinates in the construction, hence coordinate
-$\ell^1$ norm at most $\sqrt{M+4}$, regardless of alphabet
-size.
-
-Apply Theorem~\ref{projection-gap}
-to the same original formula with this coordinate bound
-and error $\eta=g/4$. Write $n_0$ for the order of its
-projector $A_0$. In the yes case
-$\Cl(A_0\mid B)=n_0$, since the two antipodal labels realize
-the sign solution and the operator norm gives the upper
-bound. In the no case
-\[
- \Cl(A_0\mid B)\le n_0(C(B)+\eta)\le n_0(b_*-3g/4).
-\]
-Set $1/\eps=\lceil4/g\rceil$, so
-$1/\eps\le r(\log r)^{O(1)}$. The demanded value in the yes
-case is at least $n_0(b_*+3g/4)$ since $C(B)\le1$.
-An assignment can be evaluated exactly and our rounded
-threshold thus distinguishes the cases.
-
-To impose $n=k^2$, repeat each target label the same number
-of times until $k^2\ge n_0$ and pad $A_0$ by zeros to order
-$k^2$. The target remains centered. Its radius and Gaussian
-constant are unchanged by \eqref{dual}, and the two integral
-optima are unchanged by padding. The projector reduction
-has size polynomial in $m$ for fixed $r$. Thus the total time to
-write the two matrices, and their bit length $L$, are at most
-\[
-          m^{O_r(1)} 2^{O(m(\log r)^h/r)}
-\]
-with $h$ as in the lemma. Since $1/\eps$ is
-$O(r(\log r)^{5h})$, the
-time in Theorem~\ref{direct} would give total time at most
-\[
- C_r m^{O_r(1)}
- \,2^{O(m(\log r)^{6h-D})}
-\]
-for sufficiently large $r$, using $1/\eps\ge r$ and
-$D=6h+2$. The constant in the exponential is independent
-of $r$. Choosing $r$ sufficiently large contradicts the
-positive exponential rate in the sparse satisfiability
-problem. This proves Theorem~\ref{direct}.
-
-\paragraph{An alternative reduction.}
-There is also a route using only the parameterized verifier of
-Guruswami, Lin, Ren, Sun and Wu
-\cite[Theorem~4.2 and Fact~3.11]{GLRSW}. For fixed large $r$
-and sufficiently large $n$, the verifier for the same sparse
-formula has a constant query bound, perfect completeness,
-soundness $1/2$ and
-$\log_2 r+O(\sqrt{\log r}\log\log r)$ random bits.
-The logarithm of its alphabet size is at most
-$(n/r)2^{O(\sqrt{\log r})}$, and its running time is polynomial
-in the alphabet size and $n$. The incidence construction and
-padding above therefore give constant $\xi>0$ and
-\[
- q=r\,2^{O(\sqrt{\log r}\log\log r)},\qquad
- \log_2 N\le (n/r)2^{O(\sqrt{\log r})}
-\]
-for alphabet size $N$, with the latter bound also applying to
-the logarithm of the construction time. We can restrict to
-$r=2^{j^2}$ for positive integers $j$ tending to infinity.
-With these parameters the same argument excludes exponents
-$O((1/\eps)^{1-\nu})$ for every fixed $\nu>0$.
-The same substitution in the next section excludes the power
-$1/2-\nu$ there.
-
-\section{The sharp power for planar optimizers}
+\section{Planar optimizers and parameterized complexity}
 \label{sec:planar-lower}
-
-\begin{theorem}\label{plane-both}
-Under the Exponential Time Hypothesis there is an absolute
-$D'>0$ for which neither estimating $C_2(B)$ to relative error
-$\eps$ nor attaining \eqref{directratio} admits deterministic
-running time
-\[
-         f(1/\eps)L^{O\big((1/\sqrt\eps)/\log^{D'}(2/\eps)\big)}
-\]
-for any computable $f$. The matrices satisfy the promises of
-Theorem~\ref{direct} and $C(B)=C_2(B)$. Every maximizing
-partition for $C(B)$ depends almost surely on just two Gaussian
-coordinates after rotation.
-\end{theorem}
 
 Theorem~\ref{hard} used a very small perturbation to keep
 the geometry of the optimizer under control. We now need
@@ -3450,60 +3198,422 @@ apart from reading the input. In particular one can use
 \eqref{eq:plane-def} with absolute constants $c,\tau$ even
 when the promised fraction of failed tests tends to zero.
 
-\begin{proof}[Proof of Theorem~\ref{plane-both}]
-Use Lemma~\ref{lem:direct-parameters} with parameter $r$ and
-the weighted occurrence construction of
-Section~\ref{sec:eth-k}. Before adding isolated positions
-we have $N=3q$ positions, total incident weight at most two
-at each, and either $H_*=W_E$ or
-$H_*\le W_E-\xi q/2$. Use Proposition~\ref{prop:plane-sharp}
-with $M=8N$, fixed small rational $\tau$ and
-$\delta^2=\nu/M$ for a fixed small positive rational $\nu$.
-An empty list is handled by rejection. The second estimate
-of the proposition gives, with $B^+=B_0^+/(1+\delta^2)$,
-\[
- \begin{array}{ll}
- \text{yes:}& C(B)=C_2(B)=C(B^+),\\
- \text{no:}& C(B)=C_2(B)\le C(B^+)-4g,
- \end{array}
- \qquad g=c_4\xi/M^2
-\]
-for a sufficiently small absolute rational $c_4>0$.
-We estimate $C(B^+)$ to absolute accuracy $g/4$ in time
-depending only on $r$, since the reference target has $2M$
-labels and the graph and weights have bit lengths bounded
-in terms of $r$. This step is why comparison to a reference
-target is useful even when its optimum has no simple formula.
+\subsection{Hardness at quadratic accuracy}
 
-Apply Theorem~\ref{projection-gap} with $s=\sqrt{M+3}$ and
-$\eta=g$. Indeed there are two planar coordinates, one private
-coordinate and at most one coordinate for each incident edge.
-The normalized vectors are unit vectors in antipodal pairs.
-Let $n_0$ be the order of the projection. To ensure $k^2\ge n_0$
-we may enlarge all lists, copying reports but giving each new
-option its own private coordinate and using the same enlargement
-at the antipodal position. This preserves the agreement optimum
-and the reference target. The proposition holds uniformly for
-these enlarged lists. In particular there are no duplicate
-labels on which a maximizing rule could split a cell arbitrarily.
-Pad the projection by zeros to order $k^2$.
+\begin{theorem}\label{thm:plane-accuracy}
+For some absolute $b_*>0$ it is NP-hard to approximate $C(B)$
+to relative error $b_*/k^2$ for rational centered correlation
+matrices with $k$ labels, even when $C(B)=C_2(B)$ and all
+maximizing partitions are planar up to rotation and null sets.
+The same holds for $C_d(B)$ for all fixed $d\ge2$.
+\end{theorem}
 
-Take $1/\eps=\lceil4/g\rceil$. The demanded assignment value
-divided by $n_0$ in the yes case is at least $C(B^+)-g/4$,
-and the optimum divided by $n_0$ in the no case is at most
-$C(B^+)-3g$. For the numerical problem the two ranges with
-relative error $\eps$ are separated as well, since
-$C(B),C(B^+)\le1$. In either problem compare with the estimate
-of $C(B^+)$ minus $2g$.
-
-Writing $h_0$ for the exponent called $h$ in
-Lemma~\ref{lem:direct-parameters}, we have
-$1/\sqrt\eps=O(r(\log r)^{3h_0/2})$ and $1/\sqrt\eps\ge r$.
-The proof of Theorem~\ref{direct} now gives a contradiction
-with $D'=3h_0+2$. All additional costs depending on $r$
-alone are absorbed before the number of Boolean variables
-tends to infinity.
+\begin{proof}
+Return to the constant-gap binary constraint problem of
+Section~\ref{sec:cap-k}. Use its $N=3q$ positions before
+the addition of isolated positions, so $W_E-H_*$ is zero or
+at least $\xi q/2$. The lists have bounded size. In
+Proposition~\ref{prop:plane-sharp} take $M=8N$, $\tau$ fixed
+and $\delta^2=\nu/M$ with $\nu>0$ a sufficiently small
+fixed rational. Then $k=\Theta(M)$. In \eqref{eq:plane-exp}
+the difference of the two main terms is at least
+$\delta^2\lambda^2\tau\xi q$, of order $M^{-2}$.
+The error after division by this difference is
+$O(c^2\tau/\xi)+o(1)$, which is less than $1/4$ by our
+choices for large $M$. Thus substituting $W_E-\xi q/4$ for
+$H_*$ in the main term and dividing by $1+\delta^2$ gives
+a separating threshold. It is computable to additive error
+$M^{-3}$ in polynomial time. Use $C(B)\le1$ and the planarity
+assertion in the proposition.
 \end{proof}
+
+\subsection{A characterization by parameterized Clique}
+\label{sec:clique}
+
+For the numerical problem one can give a converse to the
+parameterized reduction, using a finite table of inner products.
+In the remainder of this section write $p=\lceil 1/\eps\rceil$. A fixed-parameter algorithm
+here has running time $f(p)L^{O(1)}$ for a computable $f$.
+
+\begin{theorem}\label{plane-both}
+The following are equivalent.
+\begin{enumerate}
+\item Deciding whether a graph on $n$ vertices has a clique
+of size $t$ takes time $g(t)n^{O(1)}$ for some computable $g$.
+\item There is a deterministic fixed-parameter algorithm for
+relative approximation of $C(B)$.
+\item There is such an algorithm on centered rational correlation
+matrices with $C(B)=C_2(B)$ for which every maximizing partition
+depends, after rotation and up to null sets, on two coordinates.
+\end{enumerate}
+The equivalence holds with $C_d(B)$ in the numerical tasks
+for any fixed $d\ge2$, with the same promise in the third item.
+The first item also suffices for a deterministic fixed-parameter
+algorithm returning an actual assignment as in
+Theorem~\ref{algorithm}. Conversely, in the reduction from
+Clique to the numerical problem one needs only $p=O(t^6)$.
+\end{theorem}
+
+\begin{proof}
+We first give the algorithm with a Clique oracle. Normalize the
+target as in Section~\ref{sec:search}, treating diameter zero
+separately. Use \eqref{grid} with $\eta=1/(5000p)$ and dimension
+$m=\lceil1/\eta\rceil$, truncated to $d$ for the fixed-dimensional
+problem. In the latter case \eqref{alpha} holds with $C_d(B)$ in
+place of $C(B)$, by the same projection estimate or by taking
+$m=d$. The number $N$ of grid points depends only on $p$.
+
+Instead of compressing the sum, optimize the whole finite table
+to additive error $\eta$ in squared norm. To do this, replace
+each normalized Gram entry by an integer multiple of
+$\eta/(4m)$ with error at most this mesh. The error in the
+squared norm for \emph{any} table $a$ is at most
+\[
+ \frac{\eta}{4m}
+ \sum_{x,y}\mu(x)\mu(y)|\ip{x}{y}|
+ \le \frac{\eta}{4m}\sum_x\mu(x)\|x\|^2\le\eta/2 .
+\]
+Enumerate the possible symmetric arrays of these rounded
+entries indexed by pairs of grid points. There are at most
+$(1+O(m/\eta))^{N(N+1)/2}$ arrays since $|b_{ij}|\le1$.
+For each array make an $N$-partite graph, one part per point
+$x$, with a vertex for each label whose rounded diagonal
+entry is the one prescribed at $x$. Join vertices in distinct
+parts exactly when their rounded Gram entry is the prescribed
+one. An $N$-clique is precisely a realizing table, allowing the
+same label at different points. A witness can be recovered by
+successively deleting vertices if the oracle still answers yes.
+Take a realizing table for a feasible array of largest rounded
+squared norm. Its true squared norm is at least
+$\alpha^2-\eta$. As $\alpha>1/3$, its norm is at least
+$\alpha-3\eta$. Thus \eqref{approxF} still holds, with the
+corresponding numerical constant $C(B)$ or $C_d(B)$.
+The computation and oracle input sizes are bounded by
+$f(p)L^{O(1)}$. For the unrestricted partition, the deterministic
+rounding of Section~\ref{sec:round} now gives the assignment in
+the same time bound. This proves the forward implications.
+
+One may also take a single Clique instance for relative-gap
+decision. With $b$ in the same diameter normalization distinguish
+$C(B)\ge b$ from $C(B)\le(1-\eps)b$, $b>0$. Accept $b<1/7$ by \eqref{bounded}.
+For $b\ge1/7$ keep just the arrays with rounded squared norm
+at least $(1-\eps/2)b$ and take the disjoint union of their
+graphs. The maximum realizable rounded score is within
+$22\eta+\eta/2$ of $C(B)$, by \eqref{approxF} and the rounding
+bound. This is less than $\eps b/2$. An $N$-clique in the union
+therefore decides the promise. The same argument works for
+$C_d(B)$.
+
+For the reverse implication take a simple graph on $n$ vertices.
+Use one position per unordered pair of distinct indices from
+$[t]$. Its options are all ordered edges of the graph, in the
+order of the two indices. At each index compare all pairs of
+its $t-1$ occurrences with weight $1/(t-1)$, testing equality
+of the reported vertex. Each position has incident weight
+at most two. All tests pass exactly when the graph has a
+$t$-clique, since loops are absent. If an index has two or more
+different reported vertices then at least $t-2$ pairs disagree,
+by taking the cut between any one nonempty proper class and its
+complement. Hence $W_E-H_*\ge1/2$ in the negative case for
+$t\ge3$. Empty lists are detected immediately and bounded $t$
+can be handled by exhaustive search.
+
+Apply Proposition~\ref{prop:plane-sharp} with
+$N=\binom t2$, $M=8N$, small fixed positive rational $\tau$
+and $\delta^2=\nu/M$ for a small fixed positive rational $\nu$.
+Write $B^+=B_0^+/(1+\delta^2)$. By \eqref{eq:plane-def},
+since $\lambda\asymp M^{-1}$, for an absolute rational $a>0$
+we have
+\[
+ C_d(B)=C(B)
+ \begin{cases}
+ = C(B^+) &\text{if there is a $t$-clique},\\
+ \le C(B^+)-4a/M^3 &\text{otherwise}.
+ \end{cases}
+\]
+Here $c=\sqrt{\nu/\pi}$ is small enough that the relative
+error in \eqref{eq:plane-def} is at most $1/2$. Both the
+reference and the threshold depend only on $t$. The reference
+can be evaluated to absolute accuracy $a/(4M^3)$ in time
+depending only on $t$, by Theorem~\ref{algorithm}. Use
+$\eps=a/(4M^3)$ for the input, whose size is polynomial in
+$n,t$ and which has $O(t^2 n^2)$ labels. Since $C(B)\le1$,
+comparison with the estimated reference minus $2a/M^3$
+distinguishes the two cases. This also gives a single-instance
+reduction to relative-gap decision. With $R$ the estimated
+reference take $b=R-a/(2M^3)$. In the two cases the value
+is at least $b$ or at most $(1-\eps)b$, respectively.
+The assertion about all maximizers follows from the same
+proposition.
+\end{proof}
+
+In the usual terminology the first item is equivalent to
+$\mathrm{FPT}=\mathrm{W}[1]$ by the completeness of parameterized
+Clique. The reverse implication above uses a numerical answer.
+An assignment under the stronger semidefinite guarantee will
+supply such an answer in the next section.
+
+\subsection{Gaps from approximate Clique}
+
+A stronger starting promise reduces the required reciprocal
+accuracy. We record the parameter of the gap instance itself.
+For every fixed rational $0<\sigma<1$, Chen, Laekhanukit and
+Zheng \cite[Theorem~1.1]{CLZ} prove $\mathrm{W}[1]$-hardness
+of distinguishing a $t$-partite graph with a $t$-clique from
+one with clique number less than $t^\sigma$ by deterministic
+fixed-parameter reductions.
+
+\begin{corollary}\label{cor:approx-clique}
+For any fixed rational $0<\rho<1$, distinguishing the two cases
+of an appropriate such promise reduces to relative estimation
+with $p=O_\rho(t^{4+\rho})$ in the planar family of
+Theorem~\ref{plane-both}, and $p=O_\rho(t^{2+\rho})$ for
+$C(B)$ or $C_d(B)$ with $d\ge3$ without the planarity promise.
+\end{corollary}
+
+\begin{proof}
+Use $t$ variables with pairwise adjacency constraints, one
+variable per part. In the negative case, form the graph of
+violations of a given assignment. Any independent set in this
+graph gives a clique in the input. With $e$ violations, taking
+vertices preceding all their neighbors in a random order gives
+an independent set of expected size at least $t^2/(t+2e)$ by
+Cauchy's inequality. Thus a fraction
+$\xi=c/\lceil t^\sigma\rceil$ of the constraints must fail
+for an absolute rational $c>0$ sufficiently small.
+Use the weighted occurrence construction of
+Section~\ref{sec:cap-k}. Its incident weights stay bounded
+regardless of $t$. Empty relations can be rejected first.
+
+For $\sigma=\rho$ apply \eqref{eq:plane-def} with
+$M=24\binom t2$, fixed small $\tau$ and $\delta^2=\nu/M$
+as before. The reference value is independent of the input
+graph and can be computed in time depending only on $t$.
+The drop in the negative case is $\Omega(\xi/M^2)$.
+
+For $\sigma=\rho/4$ apply \eqref{capexp} with $M=6\binom t2$
+and use the fine net. Take $\tau=c_1\xi$, $\delta=c_2\xi$
+for sufficiently small positive rationals, first $c_1$ and
+then $c_2$. The leading gap from agreements has order at least
+$\delta^2\tau\xi/M$. In the parentheses of \eqref{capexp}
+the terms $\tau^2+\delta^2$ are arbitrarily small compared
+to $\tau\xi$ and $M^{-1/2}=o(\tau\xi)$. Also
+$M^{-2}=o(\xi^4/M)$. The proof is uniform for these parameters
+since $b=o(\delta^2)$. Hence the gap after normalizing is
+$\Omega(\xi^4/M)$. The thresholds in both constructions can be
+computed to a sufficiently small fraction of these gaps as
+before. All reduction costs are fixed-parameter in $t$.
+\end{proof}
+
+\section{Assignments measured against the semidefinite bound}
+\label{sec:direct}
+
+The proof of Theorem~\ref{algorithm} attains
+\begin{equation}\label{eq:sdp-assignment}
+             \val(\sigma)\ge \frac{C(B)}{1+\eps}\,U(A)
+\end{equation}
+with the unit-vector optimum $U(A)$ of Section~\ref{sec:round}
+in the original scale. Undoing the two normalizations multiplies
+both sides by the same factor. We show that a suitable test
+input forces every assignment algorithm with this guarantee
+to approximate the Gaussian constant implicitly.
+
+\begin{proposition}\label{prop:flat-test}
+For rational $0<\rho<1$ there is a computable rational
+orthogonal projection $P$ of order $n_0$ depending only on
+$\rho$, of rank $m=O(1/\rho)$, with constant diagonal,
+$P\mathbf1=0$ and $U(P)=n_0$, such that
+\begin{equation}\label{eq:flat}
+          C(B)\le \Cl(P\mid B)/n_0\le C(B)+\rho
+\end{equation}
+simultaneously for all finite correlation targets $B$.
+For targets with at most $k$ labels a randomized construction
+in time polynomial in $k$, $1/\rho$ and the bit length of $\rho$
+gives the same conclusion with probability at least $3/4$,
+with $n_0$ now depending on both $k$ and $\rho$.
+All properties except the upper bound
+in \eqref{eq:flat} hold for every choice of random bits.
+\end{proposition}
+
+\begin{proof}
+Take $m$ a power of two in $[64/\rho,128/\rho)$.
+For any rational unit vector $y\in\R^m$, form a block of
+$2m^2$ vectors by applying all $m$ cyclic shifts, multiplying
+the coordinates by any row of the Walsh matrix of order $m$,
+and taking both global signs. The rows of the Walsh matrix
+are the characters of the binary vector space of size $m$.
+By their orthogonality the second moment matrix within the
+block is $I_m/m$, and its mean is zero.
+
+Let $H$ have as rows any collection of such blocks, with equal
+weight on each of the $n_0$ rows $y_i$. Put $P=mHH^t/n_0$.
+This is a rational centered projection with constant diagonal.
+Taking $x_i=y_i$ gives $U(P)=n_0$, since $PH=H$ and the
+operator norm bound is tight. The lower bound in \eqref{eq:flat}
+follows from the Gaussian rounding inequality \eqref{expect}
+with a maximizing partition and these vectors, which also works
+for real targets. For any assignment the objective
+divided by $n_0$ is
+\[
+ \left\|\frac{\sqrt m}{n_0}\sum_i y_i\otimes v_{\sigma(i)}\right\|^2 .
+\]
+Pair the map in this norm with a unit Hilbert--Schmidt map $T$.
+It suffices to upper bound the empirical average of
+\[
+         f(y)=\sqrt m\max_a\ip{y}{Tv_a}.
+\]
+For the uniform law on the sphere its mean is $W(T)/a_m$ by
+radial independence. This is at most
+$\sqrt{C(B)}+\rho/32$ by \eqref{dual} and $a_m\ge1-1/m$.
+Every $f$ is $\sqrt m$-Lipschitz and bounded by $\sqrt m$
+in absolute value.
+
+For use in both constructions there is a bounded-time sampler
+using a polynomial number of fair bits and rational arithmetic,
+whose output $Y$ is a rational unit vector admitting a coupling
+to a uniform point $\Theta$ with
+$\E\|Y-\Theta\|\le\rho/(32\sqrt m)$.
+Here are details. Write $\Theta=G_m/\|G_m\|$. Choose
+$\eta=\rho/(1000m)$. The event $\|G_m\|<\eta$ has probability
+at most $\eta$ by the density of its first coordinate.
+Approximate the coordinates by a common rational grid on
+$[-K,K]$ of mesh at most $\eta^2/m$, where $K=\lceil m/\eta\rceil$.
+The chance of leaving the cube is at most $m/K^2$.
+Use dyadic probabilities for each grid interval, including
+the tails, with total variation error at most $\eta/m$
+per coordinate, by the integration procedure of
+Section~\ref{sec:search}. Thus the probability of a mismatch
+in any coordinate is at most $\eta$. Off these exceptions
+the normalized grid vector differs from $\Theta$ by at most
+$2\eta$. Approximate it by a rational unit vector within
+$\eta$, using a stereographic chart from the opposite pole
+and rounding the chart coordinates on a mesh of size
+$\eta/(10m)$. The inverse parametrization is $2$-Lipschitz
+there. Use any fixed unit vector for a zero grid vector or
+a tail symbol. These estimates give the claimed coupling.
+The dyadic denominator can be chosen polynomial in $m/\eta$
+since the number of intervals per coordinate is polynomial.
+
+The expected block average on this sampler is within $\rho/32$
+of the uniform mean, since each transformation is orthogonal.
+Using all bit strings as blocks proves the deterministic claim,
+by taking the supremum over $T$ and squaring.
+
+For the polynomial construction take independent sampled
+blocks. Simultaneously control all functions
+$\sqrt m\max_{a\le k}\ip{y}{u_a}$ for vectors $u_a$ in
+the unit ball of $\R^m$. Use a Euclidean net of radius
+$r=\rho/(128\sqrt m)$ in that ball, of size at most
+$(1+2/r)^m$ by packing. There are at most $(1+2/r)^{mk}$
+net tuples. For each, the block averages lie in
+$[-\sqrt m,\sqrt m]$. Hoeffding's inequality and a union
+bound show that with probability at least $3/4$ all net
+averages differ from their expectations by at most $\rho/16$
+using
+\[
+     O\big(m\rho^{-2}(1+mk\log(1+2/r))\big)
+\]
+blocks, with a sufficiently large absolute constant. This
+net is only used in the proof. Moving off the net costs at
+most $2r\sqrt m$ for empirical and expected values together.
+Since $u_a=Tv_a$ belongs to the unit ball, the square root of
+each normalized objective is at most $\sqrt{C(B)}+\rho/4$.
+Squaring and using $C(B)\le1$ proves \eqref{eq:flat}.
+\end{proof}
+
+\begin{theorem}\label{direct}
+Each item in Theorem~\ref{plane-both} is equivalent to the
+existence of a deterministic fixed-parameter algorithm for
+\eqref{eq:sdp-assignment} on centered inputs. The equivalence
+persists with $C_d(B)$ for fixed $d\ge2$, and even with the
+following simultaneous restrictions. The targets are rational
+centered correlation matrices with the planarity promise there.
+The inputs are rational centered orthogonal projections of
+order $n=k^2$, rank $O(1/\eps)$ and constant diagonal.
+The reduction from $t$-Clique uses $p=O(t^6)$.
+\end{theorem}
+
+\begin{proof}
+The algorithm with a Clique oracle in Theorem~\ref{plane-both}
+supplies \eqref{approxF} for the rounding proof, hence also
+\eqref{eq:sdp-assignment}. Conversely take its planar Clique
+targets and set $\rho=\eps=a/(4M^3)$ in
+Proposition~\ref{prop:flat-test}. The projection is independent
+of the target. Increase all lists by a common factor $n_0$,
+keeping the same reports but giving each copy a new private
+coordinate, consistently at opposite positions. This leaves
+$H_*,B^+$ unchanged and preserves all estimates and the
+planarity promise by Proposition~\ref{prop:plane-sharp}.
+Now $n_0$ divides $k^2$. Repeat each row of $H$ exactly
+$k^2/n_0$ times and use $P=mHH^t/k^2$ on the new row set.
+All the normalized bounds hold unchanged, since the empirical
+average of every $f$ is unchanged.
+
+In the positive case the required value divided by $k^2$ is
+at least $C(B^+)/(1+\rho)\ge C(B^+)-\rho$.
+In the negative case every assignment has normalized value
+at most $C(B^+)-15\rho$. Evaluate the returned assignment
+exactly and compare with the reference estimated to accuracy
+$\rho$ minus $8\rho$. All costs are fixed-parameter in $t$,
+including the construction of the projection.
+\end{proof}
+
+The same argument transmits both accuracy scales of
+Corollary~\ref{cor:approx-clique} to the assignment task.
+In the spherical construction ordinary repetitions of the
+target list preserve $C(B)$ and $C_d(B)$ by \eqref{dual}.
+The positive lower bound holds already for $C_3(B)$ and
+the negative upper bound holds for $C(B)$.
+
+\begin{corollary}\label{cor:flat-poly}
+A deterministic algorithm for \eqref{eq:sdp-assignment} in
+time polynomial in $L$ and $1/\eps$ would imply
+$\mathrm{NP}=\mathrm{coNP}=\mathrm{ZPP}$. The same holds with
+$C_d(B)$ for any fixed $d\ge2$, on rational centered correlation
+targets and rational centered constant-diagonal projections of
+order $k^2$ and rank $O(1/\eps)$, even with the planarity
+promise of Theorem~\ref{plane-both}.
+\end{corollary}
+
+\begin{proof}
+Use the reduction in Theorem~\ref{thm:plane-accuracy}.
+It has a polynomial-time threshold separating the positive
+and negative cases by inverse polynomial margins. Take
+$\rho=\eps$ smaller than one quarter of each margin, with
+polynomial reciprocal. Write $k_0$ for the original number of
+labels. With $m$ as in Proposition~\ref{prop:flat-test}, take
+\[
+        k=k_0\cdot 2m^2\lceil C\rho^{-6}\rceil
+\]
+for a sufficiently large absolute constant $C$. Enlarge the lists
+by the factor $k/k_0$ using new private coordinates as in
+Theorem~\ref{direct}. The proof of
+Theorem~\ref{thm:plane-accuracy} used the original list size only
+to state the accuracy in terms of the label count. The threshold
+and margins in terms of $M$ are unchanged. Use exactly
+$k^2/(2m^2)$ independent blocks for these $k$ labels.
+This suffices in the Hoeffding bound of
+Proposition~\ref{prop:flat-test}, since
+$k\ge C' m^4\rho^{-2}\log(1+256\sqrt m/\rho)$ for a sufficiently
+large $C'$. The total order is $k^2$ and is polynomial in the
+original instance size.
+
+For every random string the positive case is accepted by
+thresholding the returned normalized value, since $U(P)=k^2$.
+The negative case is rejected with probability at least $3/4$
+by \eqref{eq:flat}. This puts an NP-hard language in
+$\mathrm{coRP}$. Thus $\mathrm{NP}\subseteq\mathrm{coRP}
+\subseteq\mathrm{coNP}$, which gives equality of the outer
+classes by taking complements. The conclusion follows from
+$\mathrm{ZPP}=\mathrm{RP}\cap\mathrm{coRP}$.
+\end{proof}
+
+The benchmark in \eqref{eq:sdp-assignment} matters.
+The integral optimum on these inputs can itself be close to
+$n C(B)$. A guarantee measured against that optimum alone
+loses another factor of $C(B)$ when $R(B)=1$. The converse
+for the weaker assignment guarantee of Theorem~\ref{algorithm}
+remains open.
 
 \section{When centering changes the threshold}\label{sec:unexamples}
 
@@ -4495,19 +4605,15 @@ with the strongest available results on the same questions.
 The Gaussian propeller bound led to the questions of Khot and
 Naor. Astra selected the specific problems, developed the
 algorithms, reductions and analytic arguments, checked the
-proofs and the literature, and drafted the manuscript.
+proofs and the literature, and drafted the manuscript. I pointed
+out that OpenAI had refuted the hypothesis used for the running-time
+lower bounds in version 1.0. Astra developed the replacement
+results and revised the manuscript.
 
 \begin{thebibliography}{99}
 \setlength{\itemsep}{2bp}
 \setlength{\parsep}{0pt}
 \raggedright
-
-\bibitem{BKM}
-M. Bafna, Karthik C.~S. and D. Minzer,
-Near optimal constant inapproximability under ETH for
-fundamental problems in parameterized complexity,
-in \emph{Proceedings of the 57th Annual ACM Symposium
-on Theory of Computing}, 2025, 2118--2129.
 
 \bibitem{BM}
 S. Benabbas and A. Magen, Extending SDP integrality gaps to
@@ -4534,6 +4640,18 @@ Tight hardness of the non-commutative Grothendieck problem,
 clareLab, \emph{math}, batch B0172, results R0432--R0434,
 \href{https://github.com/clareLab/math/tree/7890d0f63e91930938f377f50528187300080231dd3cb346c02ad2a809572fdf/batches/B0172/B0172}{GitHub revision 7890d0f6}, 27 December 2026 (UTC).
 
+\bibitem{CLZ}
+Y. Chen, B. Laekhanukit and Y. Zheng,
+Subspace recovery and polynomial inapproximability of parameterized
+$k$-Clique, preprint, 14 December 2026.
+\href{https://arxiv.org/abs/2612.22155v1}{arXiv 2612.22155v1}.
+
+\bibitem{Dinur}
+I. Dinur,
+The PCP theorem by gap amplification,
+\emph{J. ACM} \textbf{54} (2007), no.~3, article 12.
+\href{https://doi.org/10.1145/1236457.1236459}{doi 10.1145/1236457.1236459}.
+
 \bibitem{DF}
 R.~G. Downey and M.~R. Fellows,
 Fixed-parameter tractability and completeness I.
@@ -4548,12 +4666,6 @@ Theoret. Comput. Sci. \textbf{1} (1976), 237--267.
 M. Gr\"otschel, L. Lov\'asz and A. Schrijver,
 \emph{Geometric Algorithms and Combinatorial Optimization},
 Springer, Berlin, 1988.
-
-\bibitem{GLRSW}
-V.~Guruswami, B.~Lin, X.~Ren, Y.~Sun and K.~Wu,
-Almost optimal time lower bound for approximating parameterized
-clique, CSP, and more, under ETH,
-\arxiv{2404.08870}.
 
 \bibitem{GRSW}
 V. Guruswami, P. Raghavendra, R. Saket and Y. Wu,
@@ -4573,11 +4685,6 @@ S. Heilman, On the propeller conjecture, \arxiv{2610.32158v1}.
 \bibitem{Noise}
 S. Heilman, Sharp hardness for MAX-3-CUT and quantum MAX-CUT,
 \arxiv{2608.00333v1}.
-
-\bibitem{IPZ}
-R.~Impagliazzo, R.~Paturi and F.~Zane,
-Which problems have strongly exponential complexity?,
-\emph{J.\ Comput.\ System Sci.} \textbf{63} (2001), 512--530.
 
 \bibitem{Kang}
 M. Kang, Dimension- and label-uniform stability of Gaussian
@@ -4612,6 +4719,11 @@ optimization, Optim. Methods Softw. \textbf{9} (1998), 141--160.
 \bibitem{OAI}
 OpenAI, The Gaussian propeller bound in every dimension,
 \href{https://github.com/openai/math/tree/main/preprints/The-Gaussian-Propeller-Bound-in-Every-Dimension-September-24-2026}{OpenAI Math preprint}, 24 September 2026.
+
+\bibitem{OpenAI}
+OpenAI,
+\href{https://github.com/openai/math/blob/42907c9e999cc00d6abe7a50bfc1023250edd1b9/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf}{The Exponential Time Hypothesis is False},
+OpenAI Math Release preprint, 25 October 2026.
 
 \bibitem{UG}
 OpenAI, The Unique Games theorem,
